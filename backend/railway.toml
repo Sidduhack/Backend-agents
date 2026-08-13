@@ -1,12 +1,12 @@
 # Railway configuration
 [build]
-builder = "docker"
+builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
 healthcheckPath = "/system/health/live"
 healthcheckTimeout = 300
-restartPolicyType = "on_failure"
+restartPolicyType = "on-failure"
 restartPolicyMaxRetries = 10
 
 [services.web]
