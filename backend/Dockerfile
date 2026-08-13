@@ -1,4 +1,4 @@
-# Dockerfile for Railway/Render deployment
+# Dockerfile for Railway deployment
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY pyproject.toml requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY src/ ./src/
+# Copy application code matching your actual directory names
+COPY nvidia_multi_agent_builder/ ./nvidia_multi_agent_builder/
 COPY alembic.ini ./
 COPY config/ ./config/
 
@@ -26,11 +26,11 @@ USER app
 # Expose port (Railway sets PORT env var)
 EXPOSE 8000
 
-# Health check
+# Health check (Uses internal fallback if PORT env is evaluated late)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import httpx; httpx.get('http://localhost:${PORT:-8000}/system/health/live', timeout=5)"
 
-# Run with gunicorn for production (PORT set by Railway)
+# Run with gunicorn for production
 CMD gunicorn nvidia_multi_agent_builder.api.main:create_app \
     --worker-class uvicorn.workers.UvicornWorker \
     --workers 2 \
@@ -38,3 +38,4 @@ CMD gunicorn nvidia_multi_agent_builder.api.main:create_app \
     --timeout 120 \
     --access-logfile - \
     --error-logfile -
+    
